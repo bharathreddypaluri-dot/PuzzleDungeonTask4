@@ -41,5 +41,23 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Ground
+    uniqueID: 812747433
+    locked: 0
+  - name: WalkInfornt
+    uniqueID: 3033876077
+    locked: 0
+  - name: Collision
+    uniqueID: 966367095
+    locked: 0
+  - name: Player
+    uniqueID: 1245160537
+    locked: 0
+  - name: WalkBehind
+    uniqueID: 1177374717
+    locked: 0
+  - name: Decor
+    uniqueID: 3737810503
+    locked: 0
   m_RenderingLayers:
   - Default
