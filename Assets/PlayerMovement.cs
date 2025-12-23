@@ -22,12 +22,22 @@ public class PlayerMovement : MonoBehaviour
 
     private float lastSpecialAttackTime = 0f;
 
+    [SerializeField] private ParticleSystem DustEffect;
+
+    private ParticleSystem dustInstance;
+
+    [SerializeField]public Transform DustSpawnPoint;
+
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
 
+        dustInstance = Instantiate(DustEffect, DustSpawnPoint.position, Quaternion.identity, DustSpawnPoint);
+        
+         dustInstance.Stop();
+        
     }
 
     // Update is called once per frame
@@ -65,15 +75,29 @@ private void UpdateAnimationState()
     {
         LastDir = rb.linearVelocity.normalized;
         animator.SetBool("isMoving", true);
+      
+      if(!dustInstance.isPlaying)
+            {
+                dustInstance.Play();
+            }
+        
+    
     }
     else
     {
         animator.SetBool("isMoving", false);
+
+            if (dustInstance.isPlaying)
+            {
+                dustInstance.Stop();
+            }
+        
     }
 
         animator.SetFloat("X", LastDir.x);
         animator.SetFloat("Y", LastDir.y);
 }
+
 
 void Attack()
     {
@@ -119,7 +143,7 @@ void Attack()
 
 
 
-    private void PlayerDamage(float damage)
+    public void PlayerDamage(float damage)
     {
 
           DeathDir = (FindFirstObjectByType<EnemyMovement>().transform.position - transform.position).normalized;

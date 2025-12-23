@@ -2,6 +2,7 @@ using System.Collections;
 using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Assertions.Must;
 
 public class EnemyMovement : MonoBehaviour
 {
@@ -37,35 +38,47 @@ public class EnemyMovement : MonoBehaviour
 
     private bool isKnockedBack = false;
 
+    AudioManager audiomanager;
+
+    AudioSource ZombieAudio;
+
+    void Awake()
+    {
+        audiomanager = GameObject.FindGameObjectsWithTag("Audio")[0].GetComponent<AudioManager>();
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        ZombieAudio = GetComponent<AudioSource>();
+        ZombieAudio.volume = 50f;
     }
 
     // Update is called once per frame
     void Update()
     {
-      Collider2D[] Player = Physics2D.OverlapCircleAll(Enemycentre.position , DetectionRadius , PlayerLayer);
+      Collider2D[] player = Physics2D.OverlapCircleAll(Enemycentre.position , DetectionRadius , PlayerLayer);
 
-    foreach (Collider2D playerCollider in Player)
+    foreach (Collider2D playerCollider in player)
      {
         Vector2 direction = playerCollider.transform.position - transform.position;
          movement = direction.normalized ;
         LastDir = movement;
         rb.linearVelocity = movement * speed;
      }
-      if(Player.Length == 0)
+      if(player.Length == 0)
         {
             rb.linearVelocity = Vector2.zero;
         }
         Animate();
-        attackPlayer(Player);
+        attackPlayer(player);
         if(isKnockedBack)
         {
             return; 
     }
+    
     }
 
        
@@ -81,10 +94,12 @@ public class EnemyMovement : MonoBehaviour
 
     void Animate()
     {
+          bool isMoving = rb.linearVelocity.magnitude > 0.1f;
 
         if(rb.linearVelocity.magnitude != 0f)
         {
             animator.SetBool("isMoving", true);
+            
         }
         else
         {
@@ -92,6 +107,15 @@ public class EnemyMovement : MonoBehaviour
         }
         animator.SetFloat("X", LastDir.x);
         animator.SetFloat("Y", LastDir.y);
+
+        if (isMoving && !ZombieAudio.isPlaying)
+    {
+        ZombieAudio.Play();
+    }
+    else if (!isMoving && ZombieAudio.isPlaying)
+    {
+        ZombieAudio.Stop();
+    }
 
     }
 
@@ -105,7 +129,14 @@ public class EnemyMovement : MonoBehaviour
             float distanceToPlayer = Vector2.Distance(transform.position, playerCollider.transform.position);
             if (distanceToPlayer <= attackRange && Time.time >= lastAttackTime + attackCooldown)
             {
-                playerCollider.SendMessage("PlayerDamage", attackDamage);
+               // playerCollider.SendMessage("PlayerDamage", attackDamage,SendMessageOptions.DontRequireReceiver);
+               PlayerMovement player = playerCollider.GetComponentInParent<PlayerMovement>();
+
+if (player != null)
+{
+    player.PlayerDamage(attackDamage);
+}
+
                 animator.SetTrigger("Attack");
                 lastAttackTime = Time.time;
             }
@@ -114,7 +145,7 @@ public class EnemyMovement : MonoBehaviour
     }
 
 
-    void EnemyTakeDamage(float damage)
+   public void EnemyTakeDamage(float damage)
     {
          DeathDir = (Player.position - transform.position).normalized;
             deathX = DeathDir.x >=0 ? 1f : -1f;
@@ -129,7 +160,9 @@ public class EnemyMovement : MonoBehaviour
         {
             animator.SetFloat("X", deathX);
             animator.SetFloat("Y", 0f);
+            // audiomanager.PlaySFX(audiomanager.ZombieDie);
             animator.SetBool("isDead", true);
+
     
            Debug.Log("Enemy Died");       
             rb.linearVelocity = Vector2.zero;
@@ -164,6 +197,7 @@ public class EnemyMovement : MonoBehaviour
         {
             animator.SetFloat("X", deathX);
             animator.SetFloat("Y", 0f);
+            audiomanager.PlaySFX(audiomanager.ZombieDie);
             animator.SetBool("isDead", true);
             
             Debug.Log("Enemy Died from Special Attack");
