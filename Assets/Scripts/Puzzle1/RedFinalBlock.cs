@@ -1,0 +1,57 @@
+using UnityEngine;
+
+public class RedFinalBlock : MonoBehaviour
+{
+    public Transform RedBlockI;
+    public bool isCorrect;
+    public bool isOccupied;
+
+    private Vector3 startPos;
+
+    void Start()
+    {
+        startPos = RedBlockI.position;
+    }
+
+    void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Red"))
+        {
+           // RedBlockI.position = transform.position;
+            isCorrect = true;
+            isOccupied = true;
+             FindFirstObjectByType<PuzzleCompleted>().CheckPuzzle();
+        }
+        else if (collision.CompareTag("Blue") || collision.CompareTag("Green"))
+        {
+            isOccupied = true;
+            isCorrect = false;
+             FindFirstObjectByType<PuzzleCompleted>().CheckPuzzle();
+        }
+    }
+
+     void OnTriggerExit2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Red"))
+        {
+           // RedBlockI.position = transform.position;
+            isCorrect = false;
+            isOccupied = false;
+             FindFirstObjectByType<PuzzleCompleted>().CheckPuzzle();
+        }
+        else if (collision.CompareTag("Blue") || collision.CompareTag("Green"))
+        {
+            isOccupied = false;
+             FindFirstObjectByType<PuzzleCompleted>().CheckPuzzle();
+        }
+    }
+
+    public void ResetBlock()
+    {
+        RedBlockI.position = startPos;
+        isCorrect = false;
+        isOccupied = false;
+    }
+}
+
+

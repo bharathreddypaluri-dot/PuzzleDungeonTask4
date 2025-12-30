@@ -5,6 +5,12 @@ TagManager:
   serializedVersion: 3
   tags:
   - Audio
+  - PressurePlate
+  - Block
+  - Door
+  - Green
+  - Red
+  - Blue
   layers:
   - Default
   - TransparentFX
@@ -14,7 +20,7 @@ TagManager:
   - UI
   - Player
   - Enemy
-  - 
+  - CameraBounds
   - 
   - 
   - 
@@ -59,6 +65,9 @@ TagManager:
     locked: 0
   - name: Decor
     uniqueID: 3737810503
+    locked: 0
+  - name: Decor+
+    uniqueID: 769836291
     locked: 0
   m_RenderingLayers:
   - Default
